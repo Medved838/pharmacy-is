@@ -39,5 +39,26 @@ def main() -> None:
     print("\n--- ОБОРОТ И ПРОДАЖИ ---")
     print(reports.turnover_and_sales_report())
 
+        # 6, Транспортная задача развоза препаратов по аптечным точкам
+    from pharmacy_app.transport import solve_transport_problem
+
+    supply = [120, 80]  # Запасы на 2 складах (упаковок)
+    demand = [70, 60, 70]  # Потребности 3 аптек (упаковок)
+    costs = [
+        [4, 6, 9],  # Стоимость доставки со Склада 1 в Аптеки 1, 2, 3
+        [5, 3, 7],  # Стоимость доставки со Склада 2 в Аптеки 1, 2, 3
+    ]
+    sol = solve_transport_problem(
+        supply=supply,
+        demand=demand,
+        costs=costs,
+        suppliers=["Центральный склад", "Склад №2"],
+        consumers=["Аптека №1", "Аптека №2", "Аптека №3"],
+    )
+    print("\n--- ТРАНСПОРТНАЯ ЗАДАЧА (РАЗВОЗ ПО АПТЕКАМ) ---")
+    for i, s_name in enumerate(sol.suppliers):
+        print(f"{s_name}: {sol.plan[i]}")
+    print(f"Минимальная стоимость перевозки: {sol.total_cost} руб. (итераций: {sol.iterations})")
+
 if __name__ == "__main__":
     main()
