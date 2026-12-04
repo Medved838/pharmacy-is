@@ -7,6 +7,7 @@ from pharmacy_app.logger import DebugLogger
 from pharmacy_app.prescriptions import Prescription, PrescriptionModule
 from pharmacy_app.reports import ReportModule
 from pharmacy_app.stock import StockModule
+from pharmacy_app.transport import solve_transport_problem
 
 class TestPharmacySystem(unittest.TestCase):
     """Тестовые наборы для контроля остатков, отчётов и интеграции модулей"""
@@ -64,6 +65,23 @@ class TestPharmacySystem(unittest.TestCase):
             self.prescriptions.fulfill_prescription(rx)
 
         self.assertEqual(self.stock.get_balance("D01"), 10)
+
+    def test_transport_problem(self) -> None:
+        sol = solve_transport_problem(
+            supply=[120, 80],
+            demand=[70, 60, 70],
+            costs=[[4, 6, 9], [5, 3, 7]],
+        )
+        self.assertEqual(sol.total_cost, 1050.0)
+        self.assertEqual(sol.plan, [[70.0, 0.0, 50.0], [0.0, 60.0, 20.0]])
+    def test_transport_problem_unb(self) -> None:
+        sol = solve_transport_problem(
+            supply=[150, 80],
+            demand=[70, 60, 70],
+            costs=[[4, 6, 9], [5, 3, 7]],
+        )
+        self.assertEqual(len(sol.consumers), 4)
+        self.assertEqual(sol.total_cost, 1050.0)
 
 if __name__ == "__main__":
     unittest.main()
